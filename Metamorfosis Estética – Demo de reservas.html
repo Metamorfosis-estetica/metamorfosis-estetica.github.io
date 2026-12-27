@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Metamorfosis Estética – Reservas</title>
+<meta name="claude:search" content="Demo de una app de reservas online para un salón de estética en Montevideo. La persona elige servicio, día y hora, completa sus datos y confirma el turno; hay un panel de agenda para el administrador. Estilo violeta y dorado, tipo app móvil.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f6f2ee;--card:#fff;--ink:#2b1d33;--mut:#7a6d80;--pri:#4b1f57;--pri-ink:#fff;--gold:#c9a66b;--line:#e4dce6;--ok:#dff0e4;--okt:#2c6b3f;--pen:#fbebd3;--pent:#8a5a12;--sel:#4b1f57;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17101b;--card:#241a2a;--ink:#f1e9f3;--mut:#a899ae;--pri:#a56bb8;--pri-ink:#17101b;--gold:#d8b57a;--line:#3a2c42;--ok:#1f3a29;--okt:#8fd1a2;--pen:#3d2e14;--pent:#f0c27a;--sel:#a56bb8}}
+:root[data-theme="dark"]{--bg:#17101b;--card:#241a2a;--ink:#f1e9f3;--mut:#a899ae;--pri:#a56bb8;--pri-ink:#17101b;--gold:#d8b57a;--line:#3a2c42;--ok:#1f3a29;--okt:#8fd1a2;--pen:#3d2e14;--pent:#f0c27a;--sel:#a56bb8}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;font-size:15px;display:flex;justify-content:center}
+.app{width:100%;max-width:430px;min-height:100vh;display:flex;flex-direction:column;position:relative}
+.top{display:flex;gap:6px;padding:10px 16px 0}
+.top button{flex:1;padding:8px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:20px;font:inherit;font-size:13px;cursor:pointer}
+.top button.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+main{flex:1;padding:14px 16px 96px}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;color:var(--pri);margin:6px 0;line-height:1.1}
+h2{margin:14px 0 8px;font-size:20px}
+.logo{text-align:center;padding:10px 0 4px}
+.logo h1{font-size:34px}
+.logo p{margin:4px 0;color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.loc{display:flex;justify-content:space-between;align-items:center;margin:10px 0}
+.loc small{color:var(--mut)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.svc{display:flex;gap:12px;margin-bottom:10px;align-items:center}
+.ph{flex:none;width:76px;height:76px;border-radius:10px;display:grid;place-items:center;font-size:30px}
+.svc b{display:block}.svc small{color:var(--mut)}
+.btn{display:block;width:100%;border:0;border-radius:10px;padding:10px;font:inherit;font-weight:600;cursor:pointer;background:var(--gold);color:#2b1d33;margin-top:6px}
+.btn.sel{background:var(--pri);color:var(--pri-ink)}
+.cta{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+.cta .btn{background:var(--pri);color:var(--pri-ink);padding:14px;margin:0}
+.cta .btn:disabled{opacity:.4;cursor:not-allowed}
+.back{background:none;border:0;color:var(--pri);font:inherit;cursor:pointer;padding:4px 0}
+.steps{font-size:12px;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:6px 0 12px;text-align:center}
+.steps b{color:var(--pri)}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.day{flex:none;width:54px;padding:8px 0;text-align:center;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;cursor:pointer}
+.day small{display:block;color:var(--mut);font-size:11px}.day b{font-size:20px}
+.day.on{background:var(--sel);color:var(--pri-ink);border-color:var(--sel)}.day.on small{color:inherit}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.slot{padding:9px 0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:inherit;cursor:pointer}
+.slot.on{background:var(--sel);color:var(--pri-ink);border-color:var(--sel)}
+.slot:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+input.bad{border-color:#c0392b}
+.row{display:flex;gap:8px}.row .pre{flex:none;width:84px}
+.pay{display:flex;gap:8px;align-items:flex-start;padding:6px 0}.pay input{width:auto;margin-top:3px}
+.sum{background:var(--pen);border-radius:12px;padding:12px;margin:8px 0}
+.done{text-align:center;padding:40px 10px}
+.done .ok{font-size:54px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stats .card{padding:8px 10px}.stats small{color:var(--mut);display:block;font-size:12px}.stats b{font-size:18px}
+.dnav{text-align:center;padding:10px;margin-bottom:12px}
+.ap{border-left:4px solid var(--pri);margin-bottom:10px}
+.ap.p{border-left-color:var(--gold)}
+.ap .t{display:flex;justify-content:space-between;gap:8px}
+.ap small{color:var(--mut)}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:2px 8px;margin-top:6px}
+.tag.c{background:var(--ok);color:var(--okt)}.tag.p{background:var(--pen);color:var(--pent)}
+.mini{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:3px 9px;font:inherit;font-size:12px;cursor:pointer;margin-left:4px}
+.hidden{display:none}
+a{color:inherit}
+
+:root{--glow:#ecdff0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glow:#2a1d33}}
+:root[data-theme="dark"]{--glow:#2a1d33}
+body{font-family:"Jost","Segoe UI",system-ui,sans-serif;background:linear-gradient(180deg,var(--glow),var(--bg) 340px) no-repeat,var(--bg)}
+h1,h2,.logo h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600}
+h2{font-size:24px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;padding-bottom:8px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(10px)}
+.logo h1{font-size:44px;letter-spacing:.01em}
+.logo::after{content:"";display:block;width:60px;height:2px;margin:14px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.card{border-radius:20px;box-shadow:0 12px 26px -16px rgba(75,31,87,.45)}
+.ph{border-radius:16px;width:84px;height:84px;font-size:34px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+.btn{border-radius:999px;background:linear-gradient(135deg,#dcbc84,#b88d4c);letter-spacing:.02em;transition:transform .12s,filter .15s}
+.btn:active{transform:scale(.97)}.btn:hover{filter:brightness(1.06)}
+.btn.sel,.cta .btn{background:var(--pri);color:var(--pri-ink)}
+.cta{backdrop-filter:blur(12px);background:color-mix(in srgb,var(--bg) 88%,transparent)}
+.chip{padding:7px 14px}.day{border-radius:18px;width:58px}.slot{border-radius:12px;padding:11px 0}
+.day,.slot,.chip{transition:background .15s,transform .12s}.day:active,.slot:active{transform:scale(.95)}
+.sum{border-radius:18px;border:1px solid var(--gold)}
+.tag{border-radius:999px;padding:3px 10px}
+.ap{border-left-width:5px}
+.mini{border-radius:999px;padding:4px 11px;text-decoration:none;display:inline-block}
+.stats b{font-family:"Cormorant Garamond",Georgia,serif;font-size:24px}
+.done .ok{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.seg{display:flex;gap:6px;margin:10px 0}.seg .chip{flex:1;padding:9px}
+select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.em{width:64px!important;flex:none;text-align:center}
+.ph{overflow:hidden;font-family:"Cormorant Garamond",Georgia,serif;font-size:36px;color:var(--pri);position:relative}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+label.upl{margin:0;cursor:pointer;flex:none;color:var(--pri)}
+.upl .cam{position:absolute;left:0;right:0;bottom:0;background:rgba(43,29,51,.72);color:#fff;font:500 11px "Jost",sans-serif;text-align:center;padding:3px 0}
+.upl.busy{opacity:.45;pointer-events:none}
+.slot.blk{background:var(--pen);color:var(--pent);border-style:dashed}
+.x{border:0;background:none;color:var(--mut);cursor:pointer;font:inherit;padding:0 0 0 4px}
+.pinbg{position:fixed;inset:0;background:rgba(20,10,25,.55);display:grid;place-items:center;z-index:50;padding:20px;backdrop-filter:blur(4px)}
+.pinbox{width:100%;max-width:320px;padding:20px;text-align:center;background:var(--card)}
+#pi{text-align:center;font-size:24px;letter-spacing:.4em}
+.logo{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top hidden" id="top"><button id="tc">‹ Salir del panel</button></div>
+  <main id="m"></main>
+  <div class="cta" id="cta"></div>
+</div>
+<script>
+let SV=[
+{id:"1",n:"Perfilado de cejas",c:"Cara",d:20,p:300,e:"👁️",bg:"#e8d5c4"},
+{id:"2",n:"Corte & Estilo",c:"Cabello",d:45,p:750,e:"✂️",bg:"#d9c7dc"},
+{id:"3",n:"Tintas & Coloración",c:"Color",d:90,p:1700,e:"🎨",bg:"#efc9bd"},
+{id:"4",n:"Limpieza facial",c:"Cara",d:60,p:1200,e:"✨",bg:"#d7e4d3"},
+{id:"5",n:"Manicuría",c:"Manos",d:50,p:600,e:"💅",bg:"#f2d3dc"}];
+const CATS=["Todo","Cara","Color","Cabello","Manos"];
+SV.forEach((s,i)=>s.o=i);
+let svcLive=false;
+function ensureSeed(){if(db&&!svcLive){svcLive=true;SV.forEach(s=>db.doc("services/"+s.id).set(s).catch(()=>{}))}}
+function saveS(s){if(db){ensureSeed();db.doc("services/"+s.id).set(s).catch(()=>{})}}
+function delS(s){ensureSeed();SV=SV.filter(x=>x!==s);if(db)db.doc("services/"+s.id).delete().catch(()=>{});render()}
+function rr(){const a=document.activeElement;if(S.tab==="c"&&S.step===3&&!S.done)return;if(S.tab==="a"&&(S.at==="s"||S.at==="n")&&a&&m.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return;render()}
+const DN=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"],MN=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+let SLOTS;const MORN=["10:00","10:30","11:00","11:30"],AFT=["14:00","14:30","15:00","15:30","16:00","16:30"];
+const base=new Date(2026,11,15);
+const DAYS=[...Array(6)].map((_,i)=>new Date(2026,11,15+i));
+const key=d=>d.getDate();
+let bookings=[],blocks=[],db=null,asset=null,auth=false;
+const PIN="2000";
+function askPin(){if(auth){S.tab="a";render();return}if($("pin"))return;const o=document.createElement("div");o.id="pin";o.className="pinbg";o.innerHTML=`<div class="pinbox card"><h2 style="margin:0 0 4px">Panel privado</h2><p style="color:var(--mut);margin:0 0 12px">Ingresá tu PIN</p><input id="pi" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN"><p id="pe" style="color:#c0392b;min-height:20px;margin:6px 0"></p><div class="row"><button class="btn" id="pc" style="background:var(--card);color:var(--ink);border:1px solid var(--line)">Cancelar</button><button class="btn" id="po">Entrar</button></div></div>`;document.body.appendChild(o);const i=$("pi");i.focus();const go=()=>{if(i.value===PIN){auth=true;o.remove();S.tab="a";S.at="r";render();window.scrollTo(0,0)}else{$("pe").textContent="PIN incorrecto";i.value="";i.focus()}};$("po").onclick=go;$("pc").onclick=()=>o.remove();i.onkeydown=e=>{if(e.key==="Enter")go();if(e.key==="Escape")o.remove()}}
+const ph=s=>s.img?`<img src="/_blob/${esc(s.img)}" alt="">`:esc((s.n||"?")[0]);
+function shrink(f){return createImageBitmap(f).then(b=>{const k=Math.min(1,800/Math.max(b.width,b.height)),c=document.createElement("canvas");c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext("2d").drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,"image/jpeg",.82))})}
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function addB(b){b.id="b"+Date.now().toString(36);bookings.push(b);if(db)db.doc("bookings/"+b.id).set(b).catch(()=>{})}
+function upd(b,p){Object.assign(b,p);if(db&&b.id)db.doc("bookings/"+b.id).update(p).catch(()=>{});render()}
+function del(b){bookings=bookings.filter(x=>x!==b);if(db&&b.id)db.doc("bookings/"+b.id).delete().catch(()=>{});render()}
+let S={at:"r",tab:"c",step:1,cat:"Todo",sel:null,day:15,time:null,f:{name:"",tel:"",mail:"",obs:"",pay:"local"},err:{},done:null,adminDay:15};
+const $=id=>document.getElementById(id),m=$("m"),cta=$("cta");
+const money=n=>"$"+n.toLocaleString("es-UY");
+const svc=()=>SV.find(s=>s.id===S.sel);
+const mins=h=>{const[a,b]=h.split(":");return +a*60+ +b};
+const hm=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+SLOTS=[...MORN,...AFT];
+const endOf=t=>Math.max(...SLOTS.filter(x=>(x<"13:00")===(t<"13:00")).map(mins))+30;
+const groups=()=>[["Mañana",SLOTS.filter(x=>x<"13:00")],["Tarde",SLOTS.filter(x=>x>="13:00")]].filter(g=>g[1].length);
+const busy=(d,t,dur,end)=>{const a=mins(t);return a+dur>end||bookings.some(b=>b.day===d&&mins(b.time)<a+dur&&a<mins(b.time)+(b.dur||30))||blocks.some(k=>k.day===d&&mins(k.time)<a+dur&&a<mins(k.time)+30)};
+function togB(day,t){const id=day+"_"+t.replace(":",""),has=blocks.some(k=>k.day===day&&k.time===t);if(has)blocks=blocks.filter(k=>!(k.day===day&&k.time===t));else blocks.push({day,time:t});if(db){const r=db.doc("blocks/"+id);(has?r.delete():r.set({day,time:t})).catch(()=>{})}render()}
+function saveSlots(){if(db)db.doc("config/slots").set({list:SLOTS}).catch(()=>{})}
+function mvDay(n){const i=Math.min(DAYS.length-1,Math.max(0,DAYS.findIndex(x=>key(x)===S.adminDay)+n));S.adminDay=key(DAYS[i]);render()}
+const fdate=d=>DN[d.getDay()]+" "+d.getDate()+" "+MN[d.getMonth()].slice(0,3);
+function setCta(label,fn,dis){cta.classList.toggle("hidden",!label);if(!label)return;cta.innerHTML=`<button class="btn" ${dis?"disabled":""}>${label}</button>`;cta.firstChild.onclick=fn}
+function go(step){S.step=step;render();window.scrollTo(0,0)}
+function render(){if(S.tab==="a"&&!auth)S.tab="c";S.tab==="c"?client():admin();$("top").classList.toggle("hidden",S.tab!=="a")}
+function steps(n){return `<div class="steps">${["Servicio","Día y hora","Tus datos"].map((t,i)=>i+1===n?`<b>${i+1}. ${t}</b>`:`${i+1}. ${t}`).join(" &nbsp;›&nbsp; ")}</div>`}
+function summ(){const s=svc();return `<div class="card svc" style="margin:0"><div class="ph" style="width:48px;height:48px;font-size:22px;background:${esc(s.bg)}">${ph(s)}</div><div><b>${esc(s.n)}</b><small>${s.d} min • ${money(s.p)}</small></div></div>`}
+function client(){
+ if(S.sel&&!svc()){S.sel=null;S.step=1;S.time=null}
+ if(S.done)return done();
+ if(S.step===1){
+  const list=SV.filter(s=>S.cat==="Todo"||s.c===S.cat);
+  m.innerHTML=`<div class="logo"><h1>Metamorfosis<br>Estética</h1><p>Reservá tu turno online en un minuto<br>Abierto hoy hasta las 20:00</p></div>
+  <div class="chips">${CATS.map(c=>`<button class="chip ${c===S.cat?"on":""}" data-c="${c}">${c}</button>`).join("")}</div>
+  ${list.length?"":`<p style="color:var(--mut);text-align:center">No hay servicios en esta categoría.</p>`}${list.map(s=>`<div class="card svc"><div class="ph" style="background:${esc(s.bg)}">${ph(s)}</div><div style="flex:1"><b>${esc(s.n)}</b><small>${esc(s.c)} • ${s.d} min • ${money(s.p)}</small><button class="btn ${S.sel===s.id?"sel":""}" data-s="${esc(s.id)}">${S.sel===s.id?"Elegido ✓":"Elegir"}</button></div></div>`).join("")}`;
+  m.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{S.cat=b.dataset.c;render()});
+  m.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{S.sel=b.dataset.s;S.time=null;render()});
+  setCta(S.sel?"1 servicio seleccionado • Elegir fecha":"Elegí un servicio para continuar",()=>go(2),!S.sel);
+ }else if(S.step===2){
+  m.innerHTML=`<button class="back" id="bk">‹ Volver</button>${steps(2)}${summ()}
+  <h2>¿Cuándo venís?</h2><small style="color:var(--mut)">Diciembre 2026 • Este servicio dura ${svc().d} min, por eso algunos horarios no están disponibles.</small>
+  <div class="days" style="margin:8px 0">${DAYS.map(d=>`<button class="day ${key(d)===S.day?"on":""}" data-d="${key(d)}"><small>${DN[d.getDay()]}</small><b>${key(d)}</b><small>Dic</small></button>`).join("")}</div>
+  ${groups().map(([t,a])=>`<h2 style="font-size:15px">${t}</h2><div class="slots">${a.map(h=>`<button class="slot ${S.time===h?"on":""}" data-t="${h}" ${busy(S.day,h,svc().d,endOf(h))?"disabled":""}>${h}</button>`).join("")}</div>`).join("")}`;
+  $("bk").onclick=()=>go(1);
+  m.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{S.day=+b.dataset.d;S.time=null;render()});
+  m.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{S.time=b.dataset.t;render()});
+  setCta("Continuar a tus datos",()=>go(3),!S.time);
+ }else{
+  const s=svc(),d=DAYS.find(x=>key(x)===S.day),f=S.f;
+  m.innerHTML=`<button class="back" id="bk">‹ Anterior</button><h1 style="font-size:28px">Confirmá tu turno</h1>
+  <div class="sum"><b>Metamorfosis Estética</b><br><small>${fdate(d)}, ${S.time} h<br>${esc(s.n)} (${money(s.p)})</small></div>
+  <h2 style="font-size:16px">Tus datos</h2>
+  <label>Nombre completo *</label><input id="n" placeholder="Josefina Zamit" value="${esc(f.name)}" class="${S.err.n?"bad":""}">
+  <label>Celular (WhatsApp) *</label><div class="row"><input class="pre" value="🇺🇾 +598" disabled><input id="t" inputmode="tel" placeholder="099 123 456" value="${esc(f.tel)}" class="${S.err.t?"bad":""}"></div>
+  <label>Email (opcional)</label><input id="e" type="email" placeholder="josefina@mail.com" value="${esc(f.mail)}">
+  <label>Observaciones (opcional)</label><textarea id="o" rows="3">${esc(f.obs)}</textarea>
+  <h2 style="font-size:16px">Forma de pago</h2>
+  <label class="pay" style="color:var(--ink);margin:0"><input type="radio" name="p" value="local" ${f.pay==="local"?"checked":""}><span>Pagar en el local<br><small style="color:var(--mut)">En efectivo o tarjeta</small></span></label>
+  <label class="pay" style="color:var(--ink);margin:0"><input type="radio" name="p" value="transf" ${f.pay==="transf"?"checked":""}><span>Transferencia bancaria</span></label>`;
+  const keep=()=>{f.name=$("n").value;f.tel=$("t").value;f.mail=$("e").value;f.obs=$("o").value;f.pay=m.querySelector("[name=p]:checked").value};
+  $("bk").onclick=()=>{keep();go(2)};
+  m.querySelectorAll("input,textarea").forEach(i=>i.onchange=keep);
+  setCta(`Confirmar turno • ${money(s.p)}`,()=>{keep();S.err={n:!f.name.trim(),t:f.tel.replace(/\D/g,"").length<8};
+   if(S.err.n||S.err.t){render();return}
+   if(busy(S.day,S.time,s.d,endOf(S.time))){S.time=null;go(2);return}addB({day:S.day,time:S.time,name:f.name.trim(),tel:f.tel.replace(/\D/g,""),mail:f.mail,svc:s.n,dur:s.d,price:s.p,st:"p",pay:f.pay});
+   S.done={s,d,t:S.time,name:f.name.trim()};render()});
+ }
+}
+function done(){const x=S.done;
+ m.innerHTML=`<div class="done"><div class="ok">✅</div><h1>¡Turno reservado!</h1><p>${esc(x.name)}, te esperamos el <b>${fdate(x.d)} a las ${x.t} h</b> para <b>${esc(x.s.n)}</b>.</p><p style="color:var(--mut)">Te enviamos la confirmación por WhatsApp.</p></div>`;
+ setCta("Reservar otro turno",()=>{S={...S,step:1,sel:null,time:null,done:null,err:{},f:{name:"",tel:"",mail:"",obs:"",pay:"local"}};render()});
+}
+function seg(){return `<div class="seg"><button class="chip ${S.at==="r"?"on":""}" data-at="r">Reservas</button><button class="chip ${S.at==="h"?"on":""}" data-at="h">Horarios</button><button class="chip ${S.at==="s"?"on":""}" data-at="s">Servicios</button></div>`}
+function bindSeg(){m.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{S.at=b.dataset.at;render()})}
+function admin(){({s:adminS,h:adminH,n:adminN}[S.at]||adminR)()}
+function adminH(){
+ const D=S.adminDay,d=DAYS.find(x=>key(x)===D),isB=t=>blocks.some(k=>k.day===D&&k.time===t);
+ m.innerHTML=`<h1 style="font-size:32px">Tu panel</h1>${seg()}<h2>Horarios de ${fdate(d)}</h2>
+ <div class="card dnav" style="display:flex;justify-content:space-between;align-items:center"><button class="mini" id="pv">‹</button><b>${DN[d.getDay()]}, ${d.getDate()} de ${MN[d.getMonth()]}</b><button class="mini" id="nx">›</button></div>
+ <p style="color:var(--mut);margin:0 0 10px">Tocá un horario para bloquearlo o habilitarlo este día. Los tachados ya tienen una reserva.</p>
+ <div class="slots">${SLOTS.map(t=>{const a=mins(t),r=bookings.some(b=>b.day===D&&mins(b.time)<a+30&&a<mins(b.time)+(b.dur||30));return `<button class="slot ${isB(t)?"blk":""}" data-b="${t}" ${r?"disabled":""}>${t}</button>`}).join("")}</div>
+ <h2>Horarios del local</h2><p style="color:var(--mut);margin:0 0 10px">Se repiten todos los días. Quitá los que no uses o agregá nuevos.</p>
+ <div class="chips" style="flex-wrap:wrap">${SLOTS.map(t=>`<span class="chip">${t} <button class="x" data-rs="${t}" aria-label="Quitar ${t}">✕</button></span>`).join("")}</div>
+ <div class="row"><input type="time" id="nt" step="900"><button class="btn" id="at" style="width:auto;padding:10px 22px;margin:0">Agregar</button></div>`;
+ bindSeg();$("pv").onclick=()=>mvDay(-1);$("nx").onclick=()=>mvDay(1);
+ m.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>togB(D,b.dataset.b));
+ m.querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>{SLOTS=SLOTS.filter(x=>x!==b.dataset.rs);saveSlots();render()});
+ $("at").onclick=()=>{const v=$("nt").value;if(!v||SLOTS.includes(v))return;SLOTS=[...SLOTS,v].sort();saveSlots();render()};
+ setCta(null);
+}
+function adminN(){
+ const D=S.adminDay,d=DAYS.find(x=>key(x)===D),f=S.nb||(S.nb={sv:SV[0]&&SV[0].id,time:"",name:"",tel:""}),sv=SV.find(x=>x.id===f.sv)||SV[0];
+ const opts=SLOTS.filter(t=>!busy(D,t,sv.d,endOf(t)));if(!opts.includes(f.time))f.time=opts[0]||"";
+ m.innerHTML=`<button class="back" id="bk">‹ Volver</button><h1 style="font-size:30px">Nueva reserva</h1><p style="color:var(--mut);margin:0">${fdate(d)}</p>
+ <label>Servicio</label><select id="nsv">${SV.map(x=>`<option value="${esc(x.id)}" ${x.id===sv.id?"selected":""}>${esc(x.n)} • ${+x.d} min • ${money(+x.p)}</option>`).join("")}</select>
+ <label>Hora</label><select id="nt">${opts.length?opts.map(t=>`<option ${t===f.time?"selected":""}>${t}</option>`).join(""):`<option value="">Sin horarios libres este día</option>`}</select>
+ <label>Nombre *</label><input id="nn" value="${esc(f.name)}" class="${S.err.n?"bad":""}">
+ <label>Celular (opcional)</label><input id="ntel" inputmode="tel" placeholder="099 123 456" value="${esc(f.tel)}">`;
+ const keep=()=>{f.name=$("nn").value;f.tel=$("ntel").value;f.time=$("nt").value};
+ $("bk").onclick=()=>{S.nb=null;S.err={};S.at="r";render()};
+ $("nsv").onchange=()=>{keep();f.sv=$("nsv").value;render()};
+ setCta("Guardar reserva",()=>{keep();S.err={n:!f.name.trim()};if(S.err.n||!f.time){render();return}
+  addB({day:D,time:f.time,name:f.name.trim(),tel:f.tel.replace(/\D/g,""),svc:sv.n,dur:sv.d,price:sv.p,st:"c"});S.nb=null;S.err={};S.at="r";render()},!opts.length);
+}
+function adminS(){
+ m.innerHTML=`<h1 style="font-size:32px">Tu panel</h1>${seg()}<h2>Servicios</h2><p id="imsg" style="color:var(--mut);margin:0 0 10px">Los cambios se ven al instante en la página de reservas.</p>
+ ${SV.map((s,i)=>`<div class="card ed" data-i="${i}" style="margin-bottom:12px"><div class="row">${asset?`<label class="ph upl" title="Cambiar foto">${ph(s)}<span class="cam">${s.img?"Cambiar":"Subir foto"}</span><input type="file" accept="image/*" data-img hidden></label>`:`<div class="ph upl">${ph(s)}</div>`}<input data-f="n" value="${esc(s.n)}" aria-label="Nombre"></div>
+ <div class="row"><div style="flex:1"><label>Precio ($)</label><input data-f="p" type="number" min="0" inputmode="numeric" value="${+s.p||0}"></div><div style="flex:1"><label>Duración (min)</label><input data-f="d" type="number" min="5" step="5" value="${+s.d||0}"></div></div>
+ <label>Categoría</label><select data-f="c">${CATS.slice(1).map(c=>`<option ${c===s.c?"selected":""}>${c}</option>`).join("")}</select>
+ ${s.img?`<button class="mini" data-rm="${i}" style="margin:12px 6px 0 0">Quitar foto</button>`:""}<button class="mini" data-del="${i}" style="margin:12px 0 0">Eliminar</button></div>`).join("")}
+ <button class="btn" id="add">+ Agregar servicio</button>`;
+ bindSeg();
+ m.querySelectorAll("[data-img]").forEach(inp=>inp.onchange=async()=>{const f=inp.files[0];if(!f)return;const sv=SV[+inp.closest("[data-i]").dataset.i],lab=inp.closest(".upl");lab.classList.add("busy");try{const r=await asset.upload(await shrink(f));sv.img=r.id;saveS(sv);render()}catch(e){lab.classList.remove("busy");$("imsg").textContent="No se pudo subir la foto"+(e&&e.message?": "+e.message:".")}});
+ m.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{const sv=SV[+b.dataset.rm];delete sv.img;saveS(sv);render()});
+ m.querySelectorAll("[data-f]").forEach(el=>el.onchange=()=>{const s=SV[+el.closest("[data-i]").dataset.i],f=el.dataset.f;s[f]=(f==="p"||f==="d")?Math.max(0,+el.value||0):(el.value.trim()||s[f]);saveS(s)});
+ m.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(b.dataset.c){delS(SV[+b.dataset.del]);return}b.dataset.c=1;b.textContent="Tocá otra vez para eliminar"});
+ $("add").onclick=()=>{const s={id:"s"+Date.now().toString(36),n:"Nuevo servicio",c:CATS[1],d:30,p:500,bg:"#e6d6ea",o:Date.now()};SV.push(s);saveS(s);render()};
+ setCta(null);
+}
+function adminR(){
+ const list=bookings.filter(b=>b.day===S.adminDay).sort((a,b)=>a.time.localeCompare(b.time));
+ const d=DAYS.find(x=>key(x)===S.adminDay);
+ m.innerHTML=`<div style="display:flex;gap:12px;align-items:center;margin:6px 0"><div class="ph" style="width:48px;height:48px;border-radius:50%;background:var(--pri);color:var(--pri-ink);font-family:Georgia,serif;font-size:18px">M</div><div><b style="font-size:18px">Metamorfosis Estética</b><br><small style="color:var(--mut)">Tu panel</small></div></div>
+ ${seg()}<div class="stats"><div class="card"><small>Hoy</small><b>${bookings.filter(b=>b.day===15).length} turnos</b></div><div class="card"><small>Total</small><b>${bookings.length}</b></div><div class="card"><small>Pendientes</small><b>${bookings.filter(b=>b.st==="p").length}</b></div></div>
+ <div class="card dnav" style="display:flex;justify-content:space-between;align-items:center"><button class="mini" id="pv">‹</button><b>${DN[d.getDay()]}, ${d.getDate()} de ${MN[d.getMonth()]}</b><button class="mini" id="nx">›</button></div>
+ ${SV.length?`<button class="btn" id="nb" style="margin:0 0 12px">+ Nueva reserva</button>`:""}${list.length?list.map((b,i)=>`<div class="card ap ${b.st}"><div class="t"><b>${b.time}${b.dur?"–"+hm(mins(b.time)+b.dur):""} • ${esc(b.name)}</b><span>${b.tel?`<a class="mini" target="_blank" rel="noopener" href="https://wa.me/598${b.tel.replace(/^0/,"")}">WhatsApp</a>`:""}${b.st==="p"?`<button class="mini" data-ok="${bookings.indexOf(b)}">Confirmar</button>`:""}<button class="mini" data-x="${bookings.indexOf(b)}">Eliminar</button></span></div><small>${esc(b.svc)} • ${money(b.price)}${b.pay==="transf"?" • Transferencia":""}</small><br><span class="tag ${b.st}">${b.st==="c"?"Confirmado":"Pendiente"}</span></div>`).join(""):`<p style="color:var(--mut);text-align:center">No hay turnos este día. Compartí tu enlace de reservas para recibir nuevos turnos.</p>`}`;
+ const mv=n=>{const i=Math.min(DAYS.length-1,Math.max(0,DAYS.findIndex(x=>key(x)===S.adminDay)+n));S.adminDay=key(DAYS[i]);render()};
+ bindSeg();$("pv").onclick=()=>mv(-1);$("nx").onclick=()=>mv(1);
+ m.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{upd(bookings[+b.dataset.ok],{st:"c"})});
+ m.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{if(b.dataset.c){del(bookings[+b.dataset.x]);return}b.dataset.c=1;b.textContent="¿Seguro?"});
+ if($("nb"))$("nb").onclick=()=>{S.at="n";render()};
+ setCta(null);
+}
+$("tc").onclick=()=>{auth=false;S.tab="c";S.at="r";S.nb=null;render();window.scrollTo(0,0)};
+render();
+{let taps=0,tt;m.addEventListener("click",e=>{if(!e.target.closest(".logo"))return;taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);if(taps>=5){taps=0;askPin()}})}
+if(location.hash==="#admin")askPin();addEventListener("hashchange",()=>{if(location.hash==="#admin")askPin()});
+(async()=>{try{claude.use("assets").then(a=>{asset=a;rr()}).catch(()=>{});db=await claude.use("db");if(!db)return;db.collection("bookings").onSnapshot(q=>{bookings=q.docs.map(d=>({id:d.id,...d.data()}));rr()});db.collection("services").onSnapshot(q=>{if(q.docs.length||svcLive){SV=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.o||0)-(b.o||0));svcLive=true;rr()}});db.collection("blocks").onSnapshot(q=>{blocks=q.docs.map(d=>d.data());rr()});try{db.doc("config/slots").onSnapshot(d=>{if(d.exists&&Array.isArray(d.data().list)){SLOTS=d.data().list;rr()}})}catch(e){}}catch(e){db=null}})();
+</script>
+</body>
+</html>
