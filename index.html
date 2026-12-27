@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Metamorfosis Estética – Reservas</title>
-<meta name="claude:search" content="Demo de una app de reservas online para un salón de estética en Montevideo. La persona elige servicio, día y hora, completa sus datos y confirma el turno; hay un panel de agenda para el administrador. Estilo violeta y dorado, tipo app móvil.">
+<title>Metamorfosis Estética – Reservas online</title>
+<meta name="theme-color" content="#4b1f57">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#f6f2ee;--card:#fff;--ink:#2b1d33;--mut:#7a6d80;--pri:#4b1f57;--pri-ink:#fff;--gold:#c9a66b;--line:#e4dce6;--ok:#dff0e4;--okt:#2c6b3f;--pen:#fbebd3;--pent:#8a5a12;--sel:#4b1f57;
@@ -108,8 +108,33 @@ label.upl{margin:0;cursor:pointer;flex:none;color:var(--pri)}
 .x{border:0;background:none;color:var(--mut);cursor:pointer;font:inherit;padding:0 0 0 4px}
 .pinbg{position:fixed;inset:0;background:rgba(20,10,25,.55);display:grid;place-items:center;z-index:50;padding:20px;backdrop-filter:blur(4px)}
 .pinbox{width:100%;max-width:320px;padding:20px;text-align:center;background:var(--card)}
-#pi{text-align:center;font-size:24px;letter-spacing:.4em}
+#pi,#pm_{text-align:left;font-size:16px;letter-spacing:0}
 .logo{user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.danger{color:#c0392b;border-color:#c0392b}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
+.cal .wd{text-align:center;color:var(--mut);font-size:12px}
+.cd{position:relative;aspect-ratio:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:inherit;cursor:pointer;padding:0}
+.cd.off{opacity:.35;cursor:default}
+.cd.has{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.cd.pend{box-shadow:inset 0 0 0 2px var(--gold)}
+.cd i{position:absolute;top:2px;right:5px;font:600 10px "Jost",sans-serif;font-style:normal}
+.seg .chip{font-size:12.5px;padding:9px 4px}
+.cd.off.has{opacity:.65}.cd.today{outline:2px solid var(--gold);outline-offset:1px}
+.mono{width:64px;height:64px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:var(--pri);color:var(--pri-ink);font:600 32px "Cormorant Garamond",Georgia,serif;outline:2px solid var(--gold);outline-offset:3px;box-shadow:0 12px 24px -10px rgba(75,31,87,.7)}
+.hrs{display:inline-block;margin-top:8px;padding:5px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:12.5px;color:var(--mut)}
+.price{display:block;margin-top:2px;font:600 21px "Cormorant Garamond",Georgia,serif;color:var(--pri)}
+.svc.picked{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri),0 12px 26px -16px rgba(75,31,87,.45)}
+.steps{display:flex;justify-content:space-between;background:none;border:0;padding:0;margin:8px 0 16px}
+.st{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+.st i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;border:1px solid var(--line);font-size:11px;background:var(--card)}
+.st.on{color:var(--pri);font-weight:600}.st.on i{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.st.dn i{background:var(--gold);border-color:var(--gold);color:#2b1d33}
+.pay{display:flex;border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin:8px 0;background:var(--card);font-size:15px;cursor:pointer}
+.pay:has(input:checked){border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
+.errm{display:block;color:#c0392b;font-size:12px;margin-top:4px}
+.rw{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.rw:last-child{border:0}.rw span{color:var(--mut)}
+.foot{text-align:center;color:var(--mut);font-size:12px;margin:26px 0 0}
+.done{padding:24px 6px 14px}
 </style>
 </head>
 <body>
@@ -123,30 +148,51 @@ let SV=[
 {id:"1",n:"Perfilado de cejas",c:"Cara",d:20,p:300,e:"👁️",bg:"#e8d5c4"},
 {id:"2",n:"Corte & Estilo",c:"Cabello",d:45,p:750,e:"✂️",bg:"#d9c7dc"},
 {id:"3",n:"Tintas & Coloración",c:"Color",d:90,p:1700,e:"🎨",bg:"#efc9bd"},
-{id:"4",n:"Limpieza facial",c:"Cara",d:60,p:1200,e:"✨",bg:"#d7e4d3"},
-{id:"5",n:"Manicuría",c:"Manos",d:50,p:600,e:"💅",bg:"#f2d3dc"}];
-const CATS=["Todo","Cara","Color","Cabello","Manos"];
+{id:"4",n:"Limpieza facial",c:"Cara",d:60,p:1200,e:"✨",bg:"#d7e4d3"}];
+const CATS=["Todo","Cara","Color","Cabello"];
 SV.forEach((s,i)=>s.o=i);
 let svcLive=false;
 function ensureSeed(){if(db&&!svcLive){svcLive=true;SV.forEach(s=>db.doc("services/"+s.id).set(s).catch(()=>{}))}}
 function saveS(s){if(db){ensureSeed();db.doc("services/"+s.id).set(s).catch(()=>{})}}
 function delS(s){ensureSeed();SV=SV.filter(x=>x!==s);if(db)db.doc("services/"+s.id).delete().catch(()=>{});render()}
-function rr(){const a=document.activeElement;if(S.tab==="c"&&S.step===3&&!S.done)return;if(S.tab==="a"&&(S.at==="s"||S.at==="n")&&a&&m.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return;render()}
+function rr(){const a=document.activeElement;if(S.tab==="c"&&S.step===3&&!S.done)return;if(S.tab==="a"&&(S.at==="s"||S.at==="n"||S.at==="h")&&a&&m.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return;render()}
 const DN=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"],MN=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 let SLOTS;const MORN=["10:00","10:30","11:00","11:30"],AFT=["14:00","14:30","15:00","15:30","16:00","16:30"];
-const base=new Date(2026,11,15);
-const DAYS=[...Array(6)].map((_,i)=>new Date(2026,11,15+i));
-const key=d=>d.getDate();
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const key=ymd,cap=t=>t[0].toUpperCase()+t.slice(1);
+const dateOf=t=>{const[a,b,c]=t.split("-");return new Date(+a,+b-1,+c)};
+const today0=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const DAYS=[...Array(30)].map((_,i)=>{const t=today0();t.setDate(t.getDate()+i);return t});
+const normD=v=>typeof v==="number"?"2026-12-"+String(v).padStart(2,"0"):v;
+const shiftDay=(t,n)=>{const d=dateOf(t);d.setDate(d.getDate()+n);return key(d)};
+const nowPast=(d,t)=>{const n=new Date();return d===key(today0())&&mins(t)<=n.getHours()*60+n.getMinutes()};
 let bookings=[],blocks=[],db=null,asset=null,auth=false;
-const PIN="2000";
-function askPin(){if(auth){S.tab="a";render();return}if($("pin"))return;const o=document.createElement("div");o.id="pin";o.className="pinbg";o.innerHTML=`<div class="pinbox card"><h2 style="margin:0 0 4px">Panel privado</h2><p style="color:var(--mut);margin:0 0 12px">Ingresá tu PIN</p><input id="pi" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN"><p id="pe" style="color:#c0392b;min-height:20px;margin:6px 0"></p><div class="row"><button class="btn" id="pc" style="background:var(--card);color:var(--ink);border:1px solid var(--line)">Cancelar</button><button class="btn" id="po">Entrar</button></div></div>`;document.body.appendChild(o);const i=$("pi");i.focus();const go=()=>{if(i.value===PIN){auth=true;o.remove();S.tab="a";S.at="r";render();window.scrollTo(0,0)}else{$("pe").textContent="PIN incorrecto";i.value="";i.focus()}};$("po").onclick=go;$("pc").onclick=()=>o.remove();i.onkeydown=e=>{if(e.key==="Enter")go();if(e.key==="Escape")o.remove()}}
-const ph=s=>s.img?`<img src="/_blob/${esc(s.img)}" alt="">`:esc((s.n||"?")[0]);
+const SB={url:"https://gdbzuvqzwnvapmyyrwwl.supabase.co",key:"sb_publishable_FNIkSH_upXhii0JF9ngADw_VRoWf6pa"};
+const SB_OK=!/TU-PROYECTO|TU_CLAVE/.test(SB.url+SB.key);
+let tok=null,rt,pollers=[];
+const hd=x=>({apikey:SB.key,...(tok?{Authorization:"Bearer "+tok}:{}),"Content-Type":"application/json",...x});
+const rq=async(p,o={})=>{const r=await fetch(SB.url+"/rest/v1/"+p,{...o,headers:hd(o.headers)});if(!r.ok){const e=new Error("http "+r.status);e.status=r.status;throw e}const t=await r.text();return t?JSON.parse(t):null};
+const toRow=(c,id,o)=>{if(c!=="bookings")return{id,data:o};const{id:_i,day,time,dur,...rest}=o,d=dur||30;return{id,day,time,dur:d,start_min:mins(time),end_min:mins(time)+d,data:rest}};
+const fromRow=(c,r)=>c==="bookings"||c==="ocupados"?{id:r.id,day:r.day,time:r.time,dur:r.dur,...(r.data||{})}:{id:r.id,...r.data};
+function poll(c,id,cb){let last="";const run=async()=>{try{const src=c==="bookings"&&!tok?"ocupados":c,from=key(new Date(today0().getTime()-(tok?90:0)*864e5)),q=id?"&id=eq."+id:(src==="ocupados"||src==="bookings")?"&day=gte."+from+"&limit=2000":"";const rows=await rq(src+"?select=*"+q),j=src+JSON.stringify(rows);if(j===last)return;last=j;cb(id?{exists:rows.length>0,data:()=>rows[0]&&rows[0].data}:{docs:rows.map(r=>({id:r.id,data:()=>fromRow(src,r)}))})}catch(e){}};pollers.push(run);return run()}
+const mkdb=()=>({doc:p=>{const[c,id]=p.split("/");return{
+ set:o=>rq(c,{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(toRow(c,id,o))}),
+ create:o=>rq(c,{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(toRow(c,id,o))}),
+ delete:()=>rq(c+"?id=eq."+encodeURIComponent(id),{method:"DELETE"}),
+ onSnapshot:cb=>poll(c,id,cb)}},collection:c=>({onSnapshot:cb=>poll(c,null,cb)})});
+const assetApi={upload:async b=>{const n="s"+Date.now().toString(36)+".jpg",r=await fetch(SB.url+"/storage/v1/object/servicios/"+n,{method:"POST",headers:{apikey:SB.key,Authorization:"Bearer "+tok,"Content-Type":"image/jpeg"},body:b});if(!r.ok)throw new Error("No se pudo subir la imagen");return{id:n}}};
+const aset=j=>{tok=j.access_token;auth=true;asset=assetApi;try{localStorage.setItem("me_r",j.refresh_token)}catch(e){}clearTimeout(rt);rt=setTimeout(arefresh,Math.max(60,(j.expires_in||3600)-120)*1000)};
+const authReq=async(g,body)=>{const r=await fetch(SB.url+"/auth/v1/token?grant_type="+g,{method:"POST",headers:{apikey:SB.key,"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error("auth");aset(await r.json())};
+async function arefresh(){try{await authReq("refresh_token",{refresh_token:localStorage.getItem("me_r")});await Promise.all(pollers.map(f=>f()));rr()}catch(e){alogout()}}
+function alogout(){tok=null;auth=false;asset=null;clearTimeout(rt);try{localStorage.removeItem("me_r")}catch(e){}pollers.forEach(f=>f())}
+function askPin(){if(auth){S.tab="a";render();return}if($("pin"))return;const o=document.createElement("div");o.id="pin";o.className="pinbg";o.innerHTML=`<div class="pinbox card"><h2 style="margin:0 0 4px">Panel privado</h2><p style="color:var(--mut);margin:0 0 10px">Ingresá con tu cuenta de administración</p><input id="pm_" type="email" autocomplete="username" placeholder="Correo" aria-label="Correo"><input id="pi" type="password" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña" style="margin-top:8px"><p id="pe" style="color:#c0392b;min-height:20px;margin:6px 0"></p><div class="row"><button class="btn" id="pc" style="background:var(--card);color:var(--ink);border:1px solid var(--line)">Cancelar</button><button class="btn" id="po">Entrar</button></div></div>`;document.body.appendChild(o);$("pm_").focus();const go=async()=>{if(!SB_OK){$("pe").textContent="Falta configurar Supabase (ver README).";return}$("po").disabled=true;try{await authReq("password",{email:$("pm_").value.trim(),password:$("pi").value});await Promise.all(pollers.map(f=>f()));o.remove();S.tab="a";S.at="r";render();window.scrollTo(0,0)}catch(e){$("pe").textContent="Correo o contraseña incorrectos";$("po").disabled=false}};$("po").onclick=go;$("pc").onclick=()=>o.remove();o.onkeydown=e=>{if(e.key==="Enter")go();if(e.key==="Escape")o.remove()}}
+const ph=s=>s.img?`<img src="${SB.url}/storage/v1/object/public/servicios/${esc(s.img)}" alt="">`:esc((s.n||"?")[0]);
 function shrink(f){return createImageBitmap(f).then(b=>{const k=Math.min(1,800/Math.max(b.width,b.height)),c=document.createElement("canvas");c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext("2d").drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,"image/jpeg",.82))})}
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function addB(b){b.id="b"+Date.now().toString(36);bookings.push(b);if(db)db.doc("bookings/"+b.id).set(b).catch(()=>{})}
-function upd(b,p){Object.assign(b,p);if(db&&b.id)db.doc("bookings/"+b.id).update(p).catch(()=>{});render()}
+async function addB(b){b.id="b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(db){try{await db.doc("bookings/"+b.id).create(b)}catch(e){return e.status===409?"busy":"error"}}bookings.push(b);return "ok"}
+function upd(b,p){Object.assign(b,p);if(db&&b.id)db.doc("bookings/"+b.id).set(b).catch(()=>alert("No se pudo guardar el cambio."));render()}
 function del(b){bookings=bookings.filter(x=>x!==b);if(db&&b.id)db.doc("bookings/"+b.id).delete().catch(()=>{});render()}
-let S={at:"r",tab:"c",step:1,cat:"Todo",sel:null,day:15,time:null,f:{name:"",tel:"",mail:"",obs:"",pay:"local"},err:{},done:null,adminDay:15};
+let S={at:"r",tab:"c",step:1,cat:"Todo",sel:null,day:key(DAYS[0]),time:null,f:{name:"",tel:"",mail:"",obs:"",pay:"local"},err:{},done:null,adminDay:key(DAYS[0])};
 const $=id=>document.getElementById(id),m=$("m"),cta=$("cta");
 const money=n=>"$"+n.toLocaleString("es-UY");
 const svc=()=>SV.find(s=>s.id===S.sel);
@@ -156,65 +202,81 @@ SLOTS=[...MORN,...AFT];
 const endOf=t=>Math.max(...SLOTS.filter(x=>(x<"13:00")===(t<"13:00")).map(mins))+30;
 const groups=()=>[["Mañana",SLOTS.filter(x=>x<"13:00")],["Tarde",SLOTS.filter(x=>x>="13:00")]].filter(g=>g[1].length);
 const busy=(d,t,dur,end)=>{const a=mins(t);return a+dur>end||bookings.some(b=>b.day===d&&mins(b.time)<a+dur&&a<mins(b.time)+(b.dur||30))||blocks.some(k=>k.day===d&&mins(k.time)<a+dur&&a<mins(k.time)+30)};
-function togB(day,t){const id=day+"_"+t.replace(":",""),has=blocks.some(k=>k.day===day&&k.time===t);if(has)blocks=blocks.filter(k=>!(k.day===day&&k.time===t));else blocks.push({day,time:t});if(db){const r=db.doc("blocks/"+id);(has?r.delete():r.set({day,time:t})).catch(()=>{})}render()}
+function togB(day,t){const old=blocks.find(k=>k.day===day&&k.time===t),id=(old&&old.id)||day+"_"+t.replace(":",""),has=!!old;if(has)blocks=blocks.filter(k=>!(k.day===day&&k.time===t));else blocks.push({day,time:t});if(db){const r=db.doc("blocks/"+id);(has?r.delete():r.set({day,time:t})).catch(()=>{})}render()}
 function saveSlots(){if(db)db.doc("config/slots").set({list:SLOTS}).catch(()=>{})}
-function mvDay(n){const i=Math.min(DAYS.length-1,Math.max(0,DAYS.findIndex(x=>key(x)===S.adminDay)+n));S.adminDay=key(DAYS[i]);render()}
+function mvDay(n){S.adminDay=shiftDay(S.adminDay,n);render()}
 const fdate=d=>DN[d.getDay()]+" "+d.getDate()+" "+MN[d.getMonth()].slice(0,3);
 function setCta(label,fn,dis){cta.classList.toggle("hidden",!label);if(!label)return;cta.innerHTML=`<button class="btn" ${dis?"disabled":""}>${label}</button>`;cta.firstChild.onclick=fn}
 function go(step){S.step=step;render();window.scrollTo(0,0)}
 function render(){if(S.tab==="a"&&!auth)S.tab="c";S.tab==="c"?client():admin();$("top").classList.toggle("hidden",S.tab!=="a")}
-function steps(n){return `<div class="steps">${["Servicio","Día y hora","Tus datos"].map((t,i)=>i+1===n?`<b>${i+1}. ${t}</b>`:`${i+1}. ${t}`).join(" &nbsp;›&nbsp; ")}</div>`}
-function summ(){const s=svc();return `<div class="card svc" style="margin:0"><div class="ph" style="width:48px;height:48px;font-size:22px;background:${esc(s.bg)}">${ph(s)}</div><div><b>${esc(s.n)}</b><small>${s.d} min • ${money(s.p)}</small></div></div>`}
-function client(){
+function steps(n){return `<div class="steps">${["Servicio","Día y hora","Tus datos"].map((t,i)=>`<span class="st ${i+1===n?"on":i+1<n?"dn":""}"><i>${i+1<n?"✓":i+1}</i>${t}</span>`).join("")}</div>`}
+function summ(){const s=svc();return `<div class="card svc" style="margin:0"><div class="ph" style="width:48px;height:48px;font-size:22px">${ph(s)}</div><div><b>${esc(s.n)}</b><small>${s.d} min • ${money(s.p)}</small></div></div>`}
+function client(){client0();if(S.msg){m.insertAdjacentHTML("afterbegin",`<p class="errm" style="font-size:14px;margin:8px 0">${esc(S.msg)}</p>`);S.msg=""}}
+function client0(){
  if(S.sel&&!svc()){S.sel=null;S.step=1;S.time=null}
  if(S.done)return done();
  if(S.step===1){
   const list=SV.filter(s=>S.cat==="Todo"||s.c===S.cat);
-  m.innerHTML=`<div class="logo"><h1>Metamorfosis<br>Estética</h1><p>Reservá tu turno online en un minuto<br>Abierto hoy hasta las 20:00</p></div>
+  m.innerHTML=`<div class="logo"><div class="mono">M</div><h1>Metamorfosis<br>Estética</h1><p>Reservá tu turno online en un minuto</p>${SLOTS.length?`<span class="hrs">Turnos de ${hm(Math.min(...SLOTS.map(mins)))} a ${hm(Math.max(...SLOTS.map(mins))+30)} h</span>`:""}</div>
   <div class="chips">${CATS.map(c=>`<button class="chip ${c===S.cat?"on":""}" data-c="${c}">${c}</button>`).join("")}</div>
-  ${list.length?"":`<p style="color:var(--mut);text-align:center">No hay servicios en esta categoría.</p>`}${list.map(s=>`<div class="card svc"><div class="ph" style="background:${esc(s.bg)}">${ph(s)}</div><div style="flex:1"><b>${esc(s.n)}</b><small>${esc(s.c)} • ${s.d} min • ${money(s.p)}</small><button class="btn ${S.sel===s.id?"sel":""}" data-s="${esc(s.id)}">${S.sel===s.id?"Elegido ✓":"Elegir"}</button></div></div>`).join("")}`;
+  ${list.length?"":`<p style="color:var(--mut);text-align:center">No hay servicios en esta categoría.</p>`}${list.map(s=>`<div class="card svc ${S.sel===s.id?"picked":""}"><div class="ph">${ph(s)}</div><div style="flex:1"><b>${esc(s.n)}</b><small>${esc(s.c)} • ${s.d} min</small><span class="price">${money(s.p)}</span><button class="btn ${S.sel===s.id?"sel":""}" data-s="${esc(s.id)}">${S.sel===s.id?"Elegido ✓ · Quitar":"Elegir"}</button></div></div>`).join("")}<p class="foot">© ${new Date().getFullYear()} Metamorfosis Estética</p>`;
   m.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{S.cat=b.dataset.c;render()});
-  m.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{S.sel=b.dataset.s;S.time=null;render()});
-  setCta(S.sel?"1 servicio seleccionado • Elegir fecha":"Elegí un servicio para continuar",()=>go(2),!S.sel);
+  m.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{S.sel=S.sel===b.dataset.s?null:b.dataset.s;S.time=null;render()});
+  setCta(S.sel?`Elegir fecha • ${money(svc().p)}`:"Elegí un servicio para continuar",()=>go(2),!S.sel);
  }else if(S.step===2){
   m.innerHTML=`<button class="back" id="bk">‹ Volver</button>${steps(2)}${summ()}
-  <h2>¿Cuándo venís?</h2><small style="color:var(--mut)">Diciembre 2026 • Este servicio dura ${svc().d} min, por eso algunos horarios no están disponibles.</small>
-  <div class="days" style="margin:8px 0">${DAYS.map(d=>`<button class="day ${key(d)===S.day?"on":""}" data-d="${key(d)}"><small>${DN[d.getDay()]}</small><b>${key(d)}</b><small>Dic</small></button>`).join("")}</div>
-  ${groups().map(([t,a])=>`<h2 style="font-size:15px">${t}</h2><div class="slots">${a.map(h=>`<button class="slot ${S.time===h?"on":""}" data-t="${h}" ${busy(S.day,h,svc().d,endOf(h))?"disabled":""}>${h}</button>`).join("")}</div>`).join("")}`;
+  <h2>¿Cuándo venís?</h2><small style="color:var(--mut)">${cap(MN[dateOf(S.day).getMonth()])} ${dateOf(S.day).getFullYear()} • Este servicio dura ${svc().d} min, por eso algunos horarios no están disponibles.</small>
+  <div class="days" style="margin:8px 0">${DAYS.map(d=>`<button class="day ${key(d)===S.day?"on":""}" data-d="${key(d)}"><small>${DN[d.getDay()]}</small><b>${d.getDate()}</b><small>${MN[d.getMonth()].slice(0,3)}</small></button>`).join("")}</div>
+  ${groups().map(([t,a])=>`<h2 style="font-size:15px">${t}</h2><div class="slots">${a.map(h=>`<button class="slot ${S.time===h?"on":""}" data-t="${h}" ${busy(S.day,h,svc().d,endOf(h))||nowPast(S.day,h)?"disabled":""}>${h}</button>`).join("")}</div>`).join("")}`;
   $("bk").onclick=()=>go(1);
-  m.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{S.day=+b.dataset.d;S.time=null;render()});
+  m.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{S.day=b.dataset.d;S.time=null;render()});
   m.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{S.time=b.dataset.t;render()});
   setCta("Continuar a tus datos",()=>go(3),!S.time);
  }else{
-  const s=svc(),d=DAYS.find(x=>key(x)===S.day),f=S.f;
-  m.innerHTML=`<button class="back" id="bk">‹ Anterior</button><h1 style="font-size:28px">Confirmá tu turno</h1>
+  const s=svc(),d=dateOf(S.day),f=S.f;
+  m.innerHTML=`<button class="back" id="bk">‹ Anterior</button>${steps(3)}<h1 style="font-size:30px">Confirmá tu turno</h1>
   <div class="sum"><b>Metamorfosis Estética</b><br><small>${fdate(d)}, ${S.time} h<br>${esc(s.n)} (${money(s.p)})</small></div>
   <h2 style="font-size:16px">Tus datos</h2>
-  <label>Nombre completo *</label><input id="n" placeholder="Josefina Zamit" value="${esc(f.name)}" class="${S.err.n?"bad":""}">
-  <label>Celular (WhatsApp) *</label><div class="row"><input class="pre" value="🇺🇾 +598" disabled><input id="t" inputmode="tel" placeholder="099 123 456" value="${esc(f.tel)}" class="${S.err.t?"bad":""}"></div>
+  <label>Nombre completo *</label><input id="n" placeholder="Josefina Zamit" value="${esc(f.name)}" class="${S.err.n?"bad":""}">${S.err.n?`<small class="errm">Ingresá tu nombre</small>`:""}
+  <label>Celular (WhatsApp) *</label><div class="row"><input class="pre" value="🇺🇾 +598" disabled><input id="t" inputmode="tel" placeholder="099 123 456" value="${esc(f.tel)}" class="${S.err.t?"bad":""}"></div>${S.err.t?`<small class="errm">Ingresá un celular válido</small>`:""}
   <label>Email (opcional)</label><input id="e" type="email" placeholder="josefina@mail.com" value="${esc(f.mail)}">
   <label>Observaciones (opcional)</label><textarea id="o" rows="3">${esc(f.obs)}</textarea>
   <h2 style="font-size:16px">Forma de pago</h2>
-  <label class="pay" style="color:var(--ink);margin:0"><input type="radio" name="p" value="local" ${f.pay==="local"?"checked":""}><span>Pagar en el local<br><small style="color:var(--mut)">En efectivo o tarjeta</small></span></label>
-  <label class="pay" style="color:var(--ink);margin:0"><input type="radio" name="p" value="transf" ${f.pay==="transf"?"checked":""}><span>Transferencia bancaria</span></label>`;
+  <label class="pay" style="color:var(--ink)"><input type="radio" name="p" value="local" ${f.pay==="local"?"checked":""}><span>Pagar en el local<br><small style="color:var(--mut)">En efectivo o tarjeta</small></span></label>
+  <label class="pay" style="color:var(--ink)"><input type="radio" name="p" value="transf" ${f.pay==="transf"?"checked":""}><span>Transferencia bancaria</span></label>`;
   const keep=()=>{f.name=$("n").value;f.tel=$("t").value;f.mail=$("e").value;f.obs=$("o").value;f.pay=m.querySelector("[name=p]:checked").value};
   $("bk").onclick=()=>{keep();go(2)};
   m.querySelectorAll("input,textarea").forEach(i=>i.onchange=keep);
   setCta(`Confirmar turno • ${money(s.p)}`,()=>{keep();S.err={n:!f.name.trim(),t:f.tel.replace(/\D/g,"").length<8};
    if(S.err.n||S.err.t){render();return}
-   if(busy(S.day,S.time,s.d,endOf(S.time))){S.time=null;go(2);return}addB({day:S.day,time:S.time,name:f.name.trim(),tel:f.tel.replace(/\D/g,""),mail:f.mail,svc:s.n,dur:s.d,price:s.p,st:"p",pay:f.pay});
-   S.done={s,d,t:S.time,name:f.name.trim()};render()});
+   if(busy(S.day,S.time,s.d,endOf(S.time))||nowPast(S.day,S.time)){S.time=null;go(2);return}cta.firstChild.disabled=true;addB({day:S.day,time:S.time,name:f.name.trim(),tel:f.tel.replace(/\D/g,""),mail:f.mail,svc:s.n,dur:s.d,price:s.p,st:"p",pay:f.pay}).then(r=>{if(r==="ok"){S.done={s,d,t:S.time,name:f.name.trim()};render()}else if(r==="busy"){S.msg="Ese horario se acaba de ocupar. Elegí otro, por favor.";S.time=null;go(2)}else{S.msg="No pudimos guardar tu turno. Revisá tu conexión e intentá de nuevo.";render()}})});
  }
 }
 function done(){const x=S.done;
- m.innerHTML=`<div class="done"><div class="ok">✅</div><h1>¡Turno reservado!</h1><p>${esc(x.name)}, te esperamos el <b>${fdate(x.d)} a las ${x.t} h</b> para <b>${esc(x.s.n)}</b>.</p><p style="color:var(--mut)">Te enviamos la confirmación por WhatsApp.</p></div>`;
+ m.innerHTML=`<div class="done"><div class="ok">✅</div><h1>¡Turno reservado!</h1><p style="color:var(--mut)">Gracias, ${esc(x.name)}. Tu turno quedó registrado y el salón te va a confirmar por WhatsApp.</p></div>
+ <div class="card"><div class="rw"><span>Servicio</span><b>${esc(x.s.n)}</b></div><div class="rw"><span>Fecha</span><b>${fdate(x.d)}</b></div><div class="rw"><span>Hora</span><b>${x.t} h</b></div><div class="rw"><span>Duración</span><b>${x.s.d} min</b></div><div class="rw"><span>Total</span><b>${money(x.s.p)}</b></div></div>
+ <p style="color:var(--mut);font-size:13px;text-align:center;margin-top:14px">Si necesitás cambiar o cancelar tu turno, avisanos por WhatsApp.</p>`;
  setCta("Reservar otro turno",()=>{S={...S,step:1,sel:null,time:null,done:null,err:{},f:{name:"",tel:"",mail:"",obs:"",pay:"local"}};render()});
 }
-function seg(){return `<div class="seg"><button class="chip ${S.at==="r"?"on":""}" data-at="r">Reservas</button><button class="chip ${S.at==="h"?"on":""}" data-at="h">Horarios</button><button class="chip ${S.at==="s"?"on":""}" data-at="s">Servicios</button></div>`}
+function seg(){return `<div class="seg"><button class="chip ${S.at==="r"?"on":""}" data-at="r">Reservas</button><button class="chip ${S.at==="c"?"on":""}" data-at="c">Calendario</button><button class="chip ${S.at==="h"?"on":""}" data-at="h">Horarios</button><button class="chip ${S.at==="s"?"on":""}" data-at="s">Servicios</button></div>`}
 function bindSeg(){m.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{S.at=b.dataset.at;render()})}
-function admin(){({s:adminS,h:adminH,n:adminN}[S.at]||adminR)()}
+function admin(){({s:adminS,h:adminH,n:adminN,c:adminC}[S.at]||adminR)()}
+function adminC(){
+ const T=today0(),cm=S.cm||(S.cm=[T.getFullYear(),T.getMonth()]),[Y,M]=cm,off=(new Date(Y,M,1).getDay()+6)%7,n=new Date(Y,M+1,0).getDate(),t0=key(T);
+ const ks=d=>key(new Date(Y,M,d)),by=d=>bookings.filter(b=>b.day===ks(d)),withB=[...Array(n)].map((_,i)=>i+1).filter(d=>by(d).length);
+ m.innerHTML=`<h1 style="font-size:32px">Tu panel</h1>${seg()}
+ <div class="card dnav" style="display:flex;justify-content:space-between;align-items:center"><button class="mini" id="pm">‹</button><b>${cap(MN[M])} ${Y}</b><button class="mini" id="nm">›</button></div>
+ <div class="cal">${["L","M","M","J","V","S","D"].map(w=>`<div class="wd">${w}</div>`).join("")}${"<div></div>".repeat(off)}${[...Array(n)].map((_,i)=>{const d=i+1,l=by(d),past=ks(d)<t0;return `<button class="cd ${l.length?"has":""} ${l.some(b=>b.st==="p")?"pend":""} ${past?"off":""} ${ks(d)===t0?"today":""}" data-cd="${d}" ${past&&!l.length?"disabled":""} aria-label="${d} de ${MN[M]}, ${l.length} reservas">${d}${l.length?`<i>${l.length}</i>`:""}</button>`}).join("")}</div>
+ <p style="color:var(--mut);font-size:13px;margin:0 0 12px">Violeta: días con reservas (el número indica cuántas). Borde dorado: hay turnos pendientes. Contorno dorado: hoy. Los días pasados sin reservas están desactivados. Tocá un día para ver su agenda.</p>
+ <h2 style="font-size:20px">Días con reservas en ${MN[M]}</h2>
+ ${withB.length?withB.map(d=>`<button class="card ap" data-cd="${d}" style="width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer"><b>${DN[new Date(Y,M,d).getDay()]} ${d} de ${MN[M]}</b><br><small>${by(d).length} ${by(d).length===1?"reserva":"reservas"} • ${by(d).filter(b=>b.st==="p").length} pendientes</small></button>`).join(""):`<p style="color:var(--mut)">No hay reservas este mes.</p>`}`;
+ bindSeg();
+ const goM=k=>{const x=new Date(Y,M+k,1);S.cm=[x.getFullYear(),x.getMonth()];render()};$("pm").onclick=()=>goM(-1);$("nm").onclick=()=>goM(1);
+ m.querySelectorAll("[data-cd]").forEach(b=>b.onclick=()=>{S.adminDay=ks(+b.dataset.cd);S.at="r";render();window.scrollTo(0,0)});
+ setCta(null);
+}
 function adminH(){
- const D=S.adminDay,d=DAYS.find(x=>key(x)===D),isB=t=>blocks.some(k=>k.day===D&&k.time===t);
+ const D=S.adminDay,d=dateOf(D),isB=t=>blocks.some(k=>k.day===D&&k.time===t);
  m.innerHTML=`<h1 style="font-size:32px">Tu panel</h1>${seg()}<h2>Horarios de ${fdate(d)}</h2>
  <div class="card dnav" style="display:flex;justify-content:space-between;align-items:center"><button class="mini" id="pv">‹</button><b>${DN[d.getDay()]}, ${d.getDate()} de ${MN[d.getMonth()]}</b><button class="mini" id="nx">›</button></div>
  <p style="color:var(--mut);margin:0 0 10px">Tocá un horario para bloquearlo o habilitarlo este día. Los tachados ya tienen una reserva.</p>
@@ -229,8 +291,8 @@ function adminH(){
  setCta(null);
 }
 function adminN(){
- const D=S.adminDay,d=DAYS.find(x=>key(x)===D),f=S.nb||(S.nb={sv:SV[0]&&SV[0].id,time:"",name:"",tel:""}),sv=SV.find(x=>x.id===f.sv)||SV[0];
- const opts=SLOTS.filter(t=>!busy(D,t,sv.d,endOf(t)));if(!opts.includes(f.time))f.time=opts[0]||"";
+ const D=S.adminDay,d=dateOf(D),f=S.nb||(S.nb={sv:SV[0]&&SV[0].id,time:"",name:"",tel:""}),sv=SV.find(x=>x.id===f.sv)||SV[0];
+ const opts=D<key(today0())?[]:SLOTS.filter(t=>!busy(D,t,sv.d,endOf(t))&&!nowPast(D,t));if(!opts.includes(f.time))f.time=opts[0]||"";
  m.innerHTML=`<button class="back" id="bk">‹ Volver</button><h1 style="font-size:30px">Nueva reserva</h1><p style="color:var(--mut);margin:0">${fdate(d)}</p>
  <label>Servicio</label><select id="nsv">${SV.map(x=>`<option value="${esc(x.id)}" ${x.id===sv.id?"selected":""}>${esc(x.n)} • ${+x.d} min • ${money(+x.p)}</option>`).join("")}</select>
  <label>Hora</label><select id="nt">${opts.length?opts.map(t=>`<option ${t===f.time?"selected":""}>${t}</option>`).join(""):`<option value="">Sin horarios libres este día</option>`}</select>
@@ -240,7 +302,7 @@ function adminN(){
  $("bk").onclick=()=>{S.nb=null;S.err={};S.at="r";render()};
  $("nsv").onchange=()=>{keep();f.sv=$("nsv").value;render()};
  setCta("Guardar reserva",()=>{keep();S.err={n:!f.name.trim()};if(S.err.n||!f.time){render();return}
-  addB({day:D,time:f.time,name:f.name.trim(),tel:f.tel.replace(/\D/g,""),svc:sv.n,dur:sv.d,price:sv.p,st:"c"});S.nb=null;S.err={};S.at="r";render()},!opts.length);
+  addB({day:D,time:f.time,name:f.name.trim(),tel:f.tel.replace(/\D/g,""),svc:sv.n,dur:sv.d,price:sv.p,st:"c"}).then(r=>{if(r!=="ok"){alert(r==="busy"?"Ese horario ya está ocupado.":"No se pudo guardar la reserva.");return}S.nb=null;S.err={};S.at="r";render()})},!opts.length);
 }
 function adminS(){
  m.innerHTML=`<h1 style="font-size:32px">Tu panel</h1>${seg()}<h2>Servicios</h2><p id="imsg" style="color:var(--mut);margin:0 0 10px">Los cambios se ven al instante en la página de reservas.</p>
@@ -259,23 +321,23 @@ function adminS(){
 }
 function adminR(){
  const list=bookings.filter(b=>b.day===S.adminDay).sort((a,b)=>a.time.localeCompare(b.time));
- const d=DAYS.find(x=>key(x)===S.adminDay);
+ const d=dateOf(S.adminDay);
  m.innerHTML=`<div style="display:flex;gap:12px;align-items:center;margin:6px 0"><div class="ph" style="width:48px;height:48px;border-radius:50%;background:var(--pri);color:var(--pri-ink);font-family:Georgia,serif;font-size:18px">M</div><div><b style="font-size:18px">Metamorfosis Estética</b><br><small style="color:var(--mut)">Tu panel</small></div></div>
- ${seg()}<div class="stats"><div class="card"><small>Hoy</small><b>${bookings.filter(b=>b.day===15).length} turnos</b></div><div class="card"><small>Total</small><b>${bookings.length}</b></div><div class="card"><small>Pendientes</small><b>${bookings.filter(b=>b.st==="p").length}</b></div></div>
+ ${seg()}<div class="stats"><div class="card"><small>Hoy</small><b>${bookings.filter(b=>b.day===key(today0())).length} turnos</b></div><div class="card"><small>Total</small><b>${bookings.length}</b></div><div class="card"><small>Pendientes</small><b>${bookings.filter(b=>b.st==="p").length}</b></div></div>
  <div class="card dnav" style="display:flex;justify-content:space-between;align-items:center"><button class="mini" id="pv">‹</button><b>${DN[d.getDay()]}, ${d.getDate()} de ${MN[d.getMonth()]}</b><button class="mini" id="nx">›</button></div>
- ${SV.length?`<button class="btn" id="nb" style="margin:0 0 12px">+ Nueva reserva</button>`:""}${list.length?list.map((b,i)=>`<div class="card ap ${b.st}"><div class="t"><b>${b.time}${b.dur?"–"+hm(mins(b.time)+b.dur):""} • ${esc(b.name)}</b><span>${b.tel?`<a class="mini" target="_blank" rel="noopener" href="https://wa.me/598${b.tel.replace(/^0/,"")}">WhatsApp</a>`:""}${b.st==="p"?`<button class="mini" data-ok="${bookings.indexOf(b)}">Confirmar</button>`:""}<button class="mini" data-x="${bookings.indexOf(b)}">Eliminar</button></span></div><small>${esc(b.svc)} • ${money(b.price)}${b.pay==="transf"?" • Transferencia":""}</small><br><span class="tag ${b.st}">${b.st==="c"?"Confirmado":"Pendiente"}</span></div>`).join(""):`<p style="color:var(--mut);text-align:center">No hay turnos este día. Compartí tu enlace de reservas para recibir nuevos turnos.</p>`}`;
- const mv=n=>{const i=Math.min(DAYS.length-1,Math.max(0,DAYS.findIndex(x=>key(x)===S.adminDay)+n));S.adminDay=key(DAYS[i]);render()};
+ ${SV.length?`<button class="btn" id="nb" style="margin:0 0 12px">+ Nueva reserva</button>`:""}${list.length?list.map((b,i)=>`<div class="card ap ${b.st}"><div class="t"><b>${b.time}${b.dur?"–"+hm(mins(b.time)+b.dur):""} • ${esc(b.name)}</b><span>${b.tel?`<a class="mini" target="_blank" rel="noopener" href="https://wa.me/598${b.tel.replace(/^0/,"")}">WhatsApp</a>`:""}${b.st==="p"?`<button class="mini" data-ok="${bookings.indexOf(b)}">Confirmar</button>`:""}</span></div><small>${esc(b.svc)} • ${money(b.price)}${b.pay==="transf"?" • Transferencia":""}</small><br><span class="tag ${b.st}">${b.st==="c"?"Confirmado":"Pendiente"}</span><button class="mini danger" data-x="${bookings.indexOf(b)}" style="float:right;margin-top:6px">Cancelar reserva</button></div>`).join(""):`<p style="color:var(--mut);text-align:center">No hay turnos este día. Compartí tu enlace de reservas para recibir nuevos turnos.</p>`}`;
+ const mv=n=>{S.adminDay=shiftDay(S.adminDay,n);render()};
  bindSeg();$("pv").onclick=()=>mv(-1);$("nx").onclick=()=>mv(1);
  m.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{upd(bookings[+b.dataset.ok],{st:"c"})});
- m.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{if(b.dataset.c){del(bookings[+b.dataset.x]);return}b.dataset.c=1;b.textContent="¿Seguro?"});
+ m.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{if(b.dataset.c){del(bookings[+b.dataset.x]);return}b.dataset.c=1;b.textContent="Tocá de nuevo para confirmar"});
  if($("nb"))$("nb").onclick=()=>{S.at="n";render()};
  setCta(null);
 }
-$("tc").onclick=()=>{auth=false;S.tab="c";S.at="r";S.nb=null;render();window.scrollTo(0,0)};
+$("tc").onclick=()=>{alogout();S.tab="c";S.at="r";S.nb=null;render();window.scrollTo(0,0)};
 render();
 {let taps=0,tt;m.addEventListener("click",e=>{if(!e.target.closest(".logo"))return;taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);if(taps>=5){taps=0;askPin()}})}
 if(location.hash==="#admin")askPin();addEventListener("hashchange",()=>{if(location.hash==="#admin")askPin()});
-(async()=>{try{claude.use("assets").then(a=>{asset=a;rr()}).catch(()=>{});db=await claude.use("db");if(!db)return;db.collection("bookings").onSnapshot(q=>{bookings=q.docs.map(d=>({id:d.id,...d.data()}));rr()});db.collection("services").onSnapshot(q=>{if(q.docs.length||svcLive){SV=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.o||0)-(b.o||0));svcLive=true;rr()}});db.collection("blocks").onSnapshot(q=>{blocks=q.docs.map(d=>d.data());rr()});try{db.doc("config/slots").onSnapshot(d=>{if(d.exists&&Array.isArray(d.data().list)){SLOTS=d.data().list;rr()}})}catch(e){}}catch(e){db=null}})();
+if(SB_OK){db=mkdb();db.collection("bookings").onSnapshot(q=>{bookings=q.docs.map(d=>({id:d.id,...d.data()})).map(b=>({...b,day:normD(b.day)}));rr()});db.collection("services").onSnapshot(q=>{if(q.docs.length||svcLive){SV=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.o||0)-(b.o||0));svcLive=true;rr()}});db.collection("blocks").onSnapshot(q=>{blocks=q.docs.map(d=>({id:d.id,...d.data()})).map(b=>({...b,day:normD(b.day)}));rr()});try{db.doc("config/slots").onSnapshot(d=>{if(d.exists&&Array.isArray(d.data().list)){SLOTS=d.data().list;rr()}})}catch(e){}try{if(localStorage.getItem("me_r"))arefresh()}catch(e){}setInterval(()=>{if(!document.hidden)pollers.forEach(f=>f())},8000)}
 </script>
 </body>
 </html>
